@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NanUp</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --header-height: 56px;
+            --sidebar-width: 240px;
+            --bg-color: #f9f9f9;
+            --text-color: #0f0f0f;
+            --secondary-text: #606060;
+            --border-color: #e5e5e5;
+            --hover-color: #f2f2f2;
+            --primary-color: #3f51b5; /* Indigo */
+        }
+
+        body {
+            font-family: Roboto, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 1000;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menu-icon {
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .menu-icon:hover {
+            background-color: var(--hover-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: -1px;
+            cursor: pointer;
+        }
+        .logo i {
+            color: var(--primary-color);
+            font-size: 24px;
+        }
+
+        .header-center {
+            flex: 0 1 600px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-bar {
+            display: flex;
+            width: 100%;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 8px 16px;
+            border: 1px solid #ccc;
+            border-right: none;
+            border-radius: 20px 0 0 20px;
+            font-size: 16px;
+            outline: none;
+        }
+        .search-bar input:focus {
+            border-color: #1c62b9;
+        }
+
+        .search-button {
+            padding: 8px 20px;
+            border: 1px solid #ccc;
+            background-color: #f8f8f8;
+            border-radius: 0 20px 20px 0;
+            cursor: pointer;
+        }
+        .search-button:hover {
+            background-color: #f0f0f0;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .icon-btn {
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: var(--text-color);
+            text-decoration: none;
+        }
+        .icon-btn:hover {
+            background-color: var(--hover-color);
+        }
+
+        .auth-btn {
+            padding: 8px 16px;
+            border: 1px solid #e5e5e5;
+            border-radius: 18px;
+            color: #065fd4;
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .auth-btn:hover {
+            background-color: #def1ff;
+            border-color: #def1ff;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: white;
+            padding: 12px;
+            overflow-y: auto;
+            transition: transform 0.2s;
+        }
+
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .main-content {
+                margin-left: 0 !important;
+            }
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--text-color);
+            text-decoration: none;
+            margin-bottom: 4px;
+        }
+        .sidebar-link:hover {
+            background-color: var(--hover-color);
+        }
+        .sidebar-link.active {
+            background-color: var(--hover-color);
+            font-weight: bold;
+        }
+        .sidebar-link i {
+            margin-right: 24px;
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: var(--header-height);
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .video-card {
+            background: transparent;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .thumbnail-container {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .thumbnail-container video, .thumbnail-container audio {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .play-button-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: background 0.2s;
+            z-index: 10;
+        }
+        .thumbnail-container:hover .play-button-overlay {
+            background: rgba(63, 81, 181, 0.9);
+        }
+        
+        .audio-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #2c3e50, #4ca1af);
+        }
+
+        .video-info {
+            display: flex;
+            margin-top: 12px;
+            gap: 12px;
+        }
+
+        .channel-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #ddd;
+            flex-shrink: 0;
+        }
+
+        .video-details {
+            flex-grow: 1;
+        }
+
+        .video-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+
+        .channel-name, .video-meta {
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+
+        /* Upload Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .upload-area {
+            border: 2px dashed #ccc;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .upload-area:hover {
+            background-color: #f9f9f9;
+            border-color: #999;
+        }
+
+        .btn-primary {
+            background-color: #065fd4;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 2px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        /* Download Button Style */
+        .download-btn {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 6px 12px;
+            background-color: #f2f2f2;
+            color: #0f0f0f;
+            text-decoration: none;
+            border-radius: 18px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .download-btn:hover {
+            background-color: #e5e5e5;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e5e5e5;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+            color: var(--secondary-text);
+        }
+        .tab.active {
+            border-bottom-color: var(--primary-color);
+            color: var(--text-color);
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-group input[type="text"], .form-group input[type="url"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-left">
+            <div class="menu-icon" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <div class="logo" onclick="window.location.href='/'">
+                <i class="fas fa-play-circle"></i>
+                <span>NanUp</span>
+            </div>
+        </div>
+        
+        <div class="header-center">
+            <div class="search-bar">
+                <input type="text" placeholder="検索">
+                <button class="search-button">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <a href="#" class="icon-btn" onclick="openUploadModal()">
+                <i class="fas fa-video"></i>
+            </a>
+            {% if current_user.is_authenticated %}
+                <div class="icon-btn" style="background: #5c6bc0; color: white; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; padding: 0; font-size: 14px;">
+                    {{ current_user.username[0].upper() }}
+                </div>
+                <a href="{{ url_for('logout') }}" class="icon-btn" title="ログアウト">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="auth-btn">
+                    <i class="fas fa-user-circle"></i>
+                    ログイン
+                </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <a href="/" class="sidebar-link active">
+            <i class="fas fa-home"></i>
+            <span>ホーム</span>
+        </a>
+        {% if current_user.is_authenticated %}
+        <a href="#" class="sidebar-link">
+            <i class="fas fa-photo-video"></i>
+            <span>マイチャンネル</span>
+        </a>
+        {% endif %}
+    </div>
+
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="video-grid">
+            {% for file in files %}
+            <div class="video-card">
+                <div class="thumbnail-container">
+                    {% if file.file_type == 'youtube' %}
+                        <div class="thumbnail-wrapper" onclick="loadYoutube(this, '{{ file.youtube_id }}')" style="width: 100%; height: 100%; position: relative; cursor: pointer;">
+                            <img src="https://img.youtube.com/vi/{{ file.youtube_id }}/hqdefault.jpg" style="width: 100%; height: 100%; object-fit: cover;">
+                            <div class="play-button-overlay"><i class="fas fa-play"></i></div>
+                        </div>
+                    {% else %}
+                        {% if file.thumbnail_filename %}
+                            {% if file.filename.lower().endswith(('.mp4', '.mov', '.mkv', '.avi')) %}
+                                <div class="thumbnail-wrapper" onclick="loadLocalVideo(this, '{{ url_for('stream_file', filename=file.filename) }}')" style="width: 100%; height: 100%; position: relative; cursor: pointer;">
+                                    <img src="{{ url_for('uploaded_file', filename=file.thumbnail_filename) }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    <div class="play-button-overlay"><i class="fas fa-play"></i></div>
+                                </div>
+                            {% else %}
+                                <img src="{{ url_for('uploaded_file', filename=file.thumbnail_filename) }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                <audio controls style="position: absolute; bottom: 0; width: 100%; background: rgba(255,255,255,0.9);">
+                                    <source src="{{ url_for('stream_file', filename=file.filename) }}">
+                                </audio>
+                            {% endif %}
+                        {% else %}
+                            {% if file.filename.lower().endswith(('.mp4', '.mov', '.mkv', '.avi')) %}
+                                <div class="thumbnail-wrapper" onclick="loadLocalVideo(this, '{{ url_for('stream_file', filename=file.filename) }}')" style="width: 100%; height: 100%; position: relative; cursor: pointer; background: #000; display: flex; align-items: center; justify-content: center;">
+                                    <div class="play-button-overlay"><i class="fas fa-play"></i></div>
+                                </div>
+                            {% elif file.filename.lower().endswith(('.wav', '.flac', '.aiff', '.mp3', '.aac', '.ogg')) %}
+                                <div class="audio-placeholder">
+                                    <i class="fas fa-music" style="font-size: 64px;"></i>
+                                    <audio controls style="position: absolute; bottom: 0; width: 100%; background: rgba(255,255,255,0.9);">
+                                        <source src="{{ url_for('stream_file', filename=file.filename) }}">
+                                    </audio>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    {% endif %}
+                </div>
+                <div class="video-info">
+                    <div class="channel-icon" style="background-color: #{{ ['e57373', 'f06292', 'ba68c8', '9575cd', '7986cb', '64b5f6'][loop.index0 % 6] }}"></div>
+                    <div class="video-details">
+                        <div class="video-title" title="{{ file.title }}">{{ file.title }}</div>
+                        <div class="channel-name">{{ file.uploader.username if file.uploader else 'Guest' }}</div>
+                        <div class="video-meta">
+                            {% if file.file_type == 'youtube' %}
+                                YouTube • {{ file.upload_date.strftime('%Y/%m/%d') }}
+                            {% else %}
+                                96kHz/24bit • {{ file.upload_date.strftime('%Y/%m/%d') }}
+                            {% endif %}
+                        </div>
+                        {% if file.file_type == 'local' %}
+                        <a href="{{ url_for('uploaded_file', filename=file.filename) }}" class="download-btn" download>
+                            <i class="fas fa-download"></i> ダウンロード
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                <h3>動画や音楽がまだありません</h3>
+                <p>右上のカメラアイコンからアップロードしてください。</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="close-btn" onclick="closeUploadModal()">&times;</div>
+            <h2>作成</h2>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('file')">ファイルをアップロード</div>
+                <div class="tab" onclick="switchTab('youtube')">YouTube リンク</div>
+            </div>
+
+            <!-- File Upload Form -->
+            <form action="/upload" method="post" enctype="multipart/form-data" id="fileForm">
+                <input type="hidden" name="upload_type" value="local">
+                
+                <div class="form-group">
+                    <label>タイトル (任意)</label>
+                    <input type="text" name="title" placeholder="動画・音源のタイトル">
+                </div>
+
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: #909090; margin-bottom: 16px;"></i>
+                    <p>ファイルを選択</p>
+                    <p style="font-size: 12px; color: #606060;">96kHz/24bit対応 (WAV, FLAC, MP4, etc)</p>
+                </div>
+                <input type="file" name="file" id="fileInput" accept=".wav,.flac,.aiff,.mp3,.aac,.ogg,.mp4,.mov,.mkv,.avi" style="display: none;">
+                <div id="fileNameDisplay" style="margin-bottom: 10px; font-size: 14px;"></div>
+
+                <div class="form-group">
+                    <label>サムネイル (任意)</label>
+                    <input type="file" name="thumbnail" accept="image/*">
+                </div>
+
+                <div style="text-align: right;">
+                    <button type="submit" class="btn-primary">アップロード</button>
+                </div>
+            </form>
+
+            <!-- YouTube Form -->
+            <form action="/upload" method="post" id="youtubeForm" style="display: none;">
+                <input type="hidden" name="upload_type" value="youtube">
+                
+                <div class="form-group">
+                    <label>タイトル (任意)</label>
+                    <input type="text" name="title" placeholder="動画のタイトル">
+                </div>
+
+                <div class="form-group">
+                    <label>YouTube URL</label>
+                    <input type="url" name="youtube_url" placeholder="https://www.youtube.com/watch?v=..." required>
+                </div>
+
+                <div style="text-align: right;">
+                    <button type="submit" class="btn-primary">共有</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.tab');
+            const fileForm = document.getElementById('fileForm');
+            const youtubeForm = document.getElementById('youtubeForm');
+
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'file') {
+                tabs[0].classList.add('active');
+                fileForm.style.display = 'block';
+                youtubeForm.style.display = 'none';
+            } else {
+                tabs[1].classList.add('active');
+                fileForm.style.display = 'none';
+                youtubeForm.style.display = 'block';
+            }
+        }
+
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name;
+            if (fileName) {
+                document.getElementById('fileNameDisplay').textContent = '選択されたファイル: ' + fileName;
+            }
+        });
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            
+            if (window.innerWidth > 768) {
+                if (sidebar.style.transform === 'translateX(-100%)') {
+                    sidebar.style.transform = 'translateX(0)';
+                    mainContent.style.marginLeft = '240px';
+                } else {
+                    sidebar.style.transform = 'translateX(-100%)';
+                    mainContent.style.marginLeft = '0';
+                }
+            } else {
+                sidebar.style.transform = sidebar.style.transform === 'translateX(0%)' ? 'translateX(-100%)' : 'translateX(0%)';
+            }
+        }
+
+        function openUploadModal() {
+            document.getElementById('uploadModal').classList.add('active');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('uploadModal');
+            if (event.target == modal) {
+                closeUploadModal();
+            }
+        }
+
+        function loadYoutube(element, id) {
+            element.innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${id}?autoplay=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            element.onclick = null;
+        }
+
+        function loadLocalVideo(element, url) {
+            element.innerHTML = `<video controls autoplay style="width: 100%; height: 100%;"><source src="${url}" type="video/mp4">Your browser does not support the video tag.</video>`;
+            element.onclick = null;
+        }
+    </script>
+</body>
+</html>
